@@ -1,5 +1,8 @@
-with-expecter: true
-dir: "{{.InterfaceDir}}/mocks"
-outpkg: mocks
-filename: "{{.InterfaceName}}.go"
 all: true
+dir: "{{.InterfaceDir}}/mocks"
+filename: "{{.InterfaceName}}.go"
+packages:
+  github.com/spideynolove/fbcli/internal/keyring:
+    config:
+      dir: "{{.InterfaceDir}}/mocks"
+      filename: "{{.InterfaceName}}.go"
