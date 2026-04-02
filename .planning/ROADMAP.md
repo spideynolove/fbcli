@@ -19,10 +19,12 @@
 - Config file loader (`~/.fbcli/config.json`)
 - Keyring storage adapter with fallback backend
 
-**Plans:**
-1. Initialize Go module and project structure
-2. Implement keyring storage with headless fallback
-3. Implement config loader and flag binding
+**Plans:** 3 plans in 2 waves
+
+Plans:
+- [ ] 01-01-PLAN.md — Initialize Go module, project structure, and Cobra root command with global flags
+- [ ] 01-02-PLAN.md — Implement keyring storage with OS backend and encrypted file fallback
+- [ ] 01-03-PLAN.md — Implement config loader with env var overrides and Cobra integration
 
 **Validation:**
 - `fb --version` outputs version
@@ -30,7 +32,7 @@
 - Config file loading works
 - Keyring stores/retrieves test values
 
-**Requirements Satisfied:** R1.3, R1.7, R6.1, R6.3, R6.5
+**Requirements Satisfied:** R1.3, R1.7, R6.1, R6.3, R6.4, R6.5, R8.1, R8.2, R8.3, R8.4
 
 ---
 
@@ -207,4 +209,4 @@
 
 ## Next Action
 
-Run `/gsd:plan-phase 1` to create detailed plan for Phase 1: Project Bootstrap & Auth Infrastructure
+Run `/gsd:execute-phase 1` to execute Phase 1: Project Bootstrap & Auth Infrastructure
