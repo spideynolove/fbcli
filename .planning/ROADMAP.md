@@ -2,7 +2,7 @@
 
 **Version:** 1.0
 **Granularity:** Coarse (3-5 phases, 1-3 plans each)
-**Last Updated:** 2026-04-02
+**Last Updated:** 2026-04-03
 
 ---
 
@@ -45,11 +45,11 @@ Plans:
 - Token storage in keyring (user tokens + page tokens)
 - `fb auth login`, `fb auth logout`, `fb auth status`, `fb auth page list`, `fb auth page use`
 
-**Plans:**
-1. Implement browser OAuth flow with local callback server
-2. Implement manual/remote auth flow
-3. Implement Facebook token exchange (custom TokenSource)
-4. Build auth commands (login, logout, status, page list, page use)
+**Plans:** 2 plans in 2 waves
+
+Plans:
+- [ ] 02-01-PLAN.md — Auth core: types, OAuth browser/remote flow, TokenSource with fb_exchange_token, page derivation, token status
+- [ ] 02-02-PLAN.md — Auth CLI commands: login, logout, status, page list, page use with Cobra integration
 
 **Validation:**
 - `fb auth login` completes browser flow and stores token
@@ -171,13 +171,13 @@ Plans:
 | Phase | Milestone | Plans | Key Deliverables |
 |-------|-----------|-------|------------------|
 | 1 | Core & Auth | 3 | Bootstrap, keyring, config |
-| 2 | Core & Auth | 3 | OAuth, token management, auth commands |
+| 2 | Core & Auth | 2 | OAuth core, auth commands |
 | 3 | API & Pages | 3 | HTTP client, renderers, error handling |
 | 4 | API & Pages | 3 | Page commands, pagination |
 | 5 | Posts & Safety | 4 | Post CRUD, dry-run, confirmation |
 | 6 | Posts & Safety | 4 | Policy engine, schemas, completion |
 
-**Total:** 6 phases, 20 plans, 3 milestones
+**Total:** 6 phases, 19 plans, 3 milestones
 
 ---
 
@@ -209,4 +209,4 @@ Plans:
 
 ## Next Action
 
-Run `/gsd:execute-phase 1` to execute Phase 1: Project Bootstrap & Auth Infrastructure
+Run `/gsd:execute-phase 2` to execute Phase 2: OAuth Flow & Token Management
