@@ -22,7 +22,7 @@
 **Plans:** 3 plans in 2 waves
 
 Plans:
-- [ ] 01-01-PLAN.md — Initialize Go module, project structure, and Cobra root command with global flags
+- [x] 01-01-PLAN.md — Initialize Go module, project structure, and Cobra root command with global flags
 - [ ] 01-02-PLAN.md — Implement keyring storage with OS backend and encrypted file fallback
 - [ ] 01-03-PLAN.md — Implement config loader with env var overrides and Cobra integration
 
