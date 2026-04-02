@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"github.com/spideynolove/fbcli/internal/config"
 	"github.com/spf13/cobra"
 )
 
@@ -22,4 +23,21 @@ func RegisterGlobalFlags(cmd *cobra.Command) {
 	pf.BoolVarP(&DryRun, "dry-run", "", false, "Show what would happen without executing")
 	pf.BoolVarP(&Readonly, "readonly", "", false, "Block all mutating operations")
 	pf.BoolVarP(&Verbose, "verbose", "v", false, "Enable diagnostic output to stderr")
+}
+
+func ResolveFlags(cmd *cobra.Command, cfg *config.Config) {
+	pf := cmd.PersistentFlags()
+
+	if pf.Changed("account") {
+		cfg.DefaultAccount = Account
+	}
+	if pf.Changed("page") {
+		cfg.DefaultPage = Page
+	}
+	if pf.Changed("output") {
+		cfg.OutputFormat = Output
+	}
+	if pf.Changed("readonly") {
+		cfg.Readonly = Readonly
+	}
 }

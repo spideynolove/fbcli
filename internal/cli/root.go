@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 
+	"github.com/spideynolove/fbcli/internal/config"
 	"github.com/spf13/cobra"
 )
 
@@ -38,6 +39,21 @@ func init() {
 	RootCmd.SetVersionTemplate("fbcli version {{.Version}} (commit: " + Commit + ")\n")
 
 	RootCmd.PersistentPreRunE = func(cmd *cobra.Command, args []string) error {
+		if cmd.Name() == "version" || cmd.Name() == "help" || cmd.Name() == "__complete" {
+			return nil
+		}
+
+		cfg, err := config.Load()
+		if err != nil {
+			return fmt.Errorf("failed to load config: %w", err)
+		}
+
+		ResolveFlags(cmd, cfg)
+
+		ctx := NewContext()
+		ctx.Config = cfg
+		cmd.SetContext(cmd.Context())
+
 		return nil
 	}
 
