@@ -45,6 +45,10 @@ func (m *MockKeyringBackend) Delete(service, key string) error {
 	return nil
 }
 
+func (m *MockKeyringBackend) Data() map[string]string {
+	return m.data
+}
+
 func NewMockStore() (*keyring.KeyringStore, *MockKeyringBackend) {
 	mock := NewMockKeyringBackend()
 	store := keyring.NewKeyringStoreWithBackend(mock)

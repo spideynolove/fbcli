@@ -437,3 +437,108 @@ func (_c *MockStore_SetUserToken_Call) RunAndReturn(run func(account string, tok
 	_c.Call.Return(run)
 	return _c
 }
+
+// GetTokenMeta provides a mock function for the type MockStore
+func (_mock *MockStore) GetTokenMeta(account string) (string, error) {
+	ret := _mock.Called(account)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetTokenMeta")
+	}
+
+	var r0 string
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string) (string, error)); ok {
+		return returnFunc(account)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string) string); ok {
+		r0 = returnFunc(account)
+	} else {
+		r0 = ret.Get(0).(string)
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(account)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+type MockStore_GetTokenMeta_Call struct {
+	*mock.Call
+}
+
+func (_e *MockStore_Expecter) GetTokenMeta(account interface{}) *MockStore_GetTokenMeta_Call {
+	return &MockStore_GetTokenMeta_Call{Call: _e.mock.On("GetTokenMeta", account)}
+}
+
+func (_c *MockStore_GetTokenMeta_Call) Run(run func(account string)) *MockStore_GetTokenMeta_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(arg0)
+	})
+	return _c
+}
+
+func (_c *MockStore_GetTokenMeta_Call) Return(s string, err error) *MockStore_GetTokenMeta_Call {
+	_c.Call.Return(s, err)
+	return _c
+}
+
+func (_c *MockStore_GetTokenMeta_Call) RunAndReturn(run func(account string) (string, error)) *MockStore_GetTokenMeta_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// SetTokenMeta provides a mock function for the type MockStore
+func (_mock *MockStore) SetTokenMeta(account string, metadata string) error {
+	ret := _mock.Called(account, metadata)
+
+	if len(ret) == 0 {
+		panic("no return value specified for SetTokenMeta")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(string, string) error); ok {
+		r0 = returnFunc(account, metadata)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+type MockStore_SetTokenMeta_Call struct {
+	*mock.Call
+}
+
+func (_e *MockStore_Expecter) SetTokenMeta(account interface{}, metadata interface{}) *MockStore_SetTokenMeta_Call {
+	return &MockStore_SetTokenMeta_Call{Call: _e.mock.On("SetTokenMeta", account, metadata)}
+}
+
+func (_c *MockStore_SetTokenMeta_Call) Run(run func(account string, metadata string)) *MockStore_SetTokenMeta_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		run(arg0, arg1)
+	})
+	return _c
+}
+
+func (_c *MockStore_SetTokenMeta_Call) Return(err error) *MockStore_SetTokenMeta_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockStore_SetTokenMeta_Call) RunAndReturn(run func(account string, metadata string) error) *MockStore_SetTokenMeta_Call {
+	_c.Call.Return(run)
+	return _c
+}

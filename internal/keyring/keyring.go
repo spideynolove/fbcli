@@ -14,6 +14,8 @@ type Store interface {
 	ListAccounts() ([]string, error)
 	AddAccount(account string) error
 	RemoveAccount(account string) error
+	GetTokenMeta(account string) (string, error)
+	SetTokenMeta(account, metadata string) error
 }
 
 type KeyringStore struct {
@@ -123,4 +125,14 @@ func (k *KeyringStore) RemoveAccount(account string) error {
 		return fmt.Errorf("marshaling account list: %w", err)
 	}
 	return k.backend.Set(ServiceName, "accounts", string(data))
+}
+
+func (k *KeyringStore) GetTokenMeta(account string) (string, error) {
+	key := fmt.Sprintf("%s/token-metadata", account)
+	return k.backend.Get(ServiceName, key)
+}
+
+func (k *KeyringStore) SetTokenMeta(account, metadata string) error {
+	key := fmt.Sprintf("%s/token-metadata", account)
+	return k.backend.Set(ServiceName, key, metadata)
 }

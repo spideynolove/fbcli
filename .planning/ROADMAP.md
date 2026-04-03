@@ -42,20 +42,21 @@ Plans:
 - Browser OAuth flow using `golang.org/x/oauth2`
 - Manual/remote auth flow (`--remote` flag)
 - Facebook token exchange implementation
-- Token storage in keyring (user tokens + page tokens)
+- Token storage in keyring (user tokens + page tokens + metadata)
 - `fb auth login`, `fb auth logout`, `fb auth status`, `fb auth page list`, `fb auth page use`
 
-**Plans:** 1/2 plans executed
+**Plans:** 3 plans in 3 waves
 
 Plans:
-- [ ] 02-01-PLAN.md — Auth core: types, OAuth browser/remote flow, TokenSource with fb_exchange_token, page derivation, token status
-- [ ] 02-02-PLAN.md — Auth CLI commands: login, logout, status, page list, page use with Cobra integration
+- [ ] 02-00-PLAN.md — Wave 0: Create test stubs and shared test helpers (Nyquist compliance)
+- [ ] 02-01-PLAN.md — Auth core: keyring metadata methods, types, OAuth browser/remote flow, TokenSource with fb_exchange_token, page derivation, token status
+- [ ] 02-02-PLAN.md — Auth CLI commands: login, logout, status, page list, page use with Cobra integration + token refresh end-to-end test
 
 **Validation:**
 - `fb auth login` completes browser flow and stores token
 - `fb auth status` shows scopes, expiry
 - `fb auth page list` shows accessible Pages
-- Token refresh extends expiring tokens
+- Token refresh extends expiring tokens (verified by TestTokenRefresh_EndToEnd)
 
 **Requirements Satisfied:** R1.1, R1.2, R1.4, R1.5, R1.6, R2.1, R2.3
 
@@ -171,13 +172,13 @@ Plans:
 | Phase | Milestone | Plans | Key Deliverables |
 |-------|-----------|-------|------------------|
 | 1 | Core & Auth | 3 | Bootstrap, keyring, config |
-| 2 | 1/2 | In Progress|  |
+| 2 | Core & Auth | 3 | Test stubs, OAuth core, auth commands |
 | 3 | API & Pages | 3 | HTTP client, renderers, error handling |
 | 4 | API & Pages | 3 | Page commands, pagination |
 | 5 | Posts & Safety | 4 | Post CRUD, dry-run, confirmation |
 | 6 | Posts & Safety | 4 | Policy engine, schemas, completion |
 
-**Total:** 6 phases, 19 plans, 3 milestones
+**Total:** 6 phases, 20 plans, 3 milestones
 
 ---
 
