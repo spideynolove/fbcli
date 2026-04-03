@@ -45,7 +45,7 @@ Plans:
 - Token storage in keyring (user tokens + page tokens)
 - `fb auth login`, `fb auth logout`, `fb auth status`, `fb auth page list`, `fb auth page use`
 
-**Plans:** 2 plans in 2 waves
+**Plans:** 1/2 plans executed
 
 Plans:
 - [ ] 02-01-PLAN.md — Auth core: types, OAuth browser/remote flow, TokenSource with fb_exchange_token, page derivation, token status
@@ -171,7 +171,7 @@ Plans:
 | Phase | Milestone | Plans | Key Deliverables |
 |-------|-----------|-------|------------------|
 | 1 | Core & Auth | 3 | Bootstrap, keyring, config |
-| 2 | Core & Auth | 2 | OAuth core, auth commands |
+| 2 | 1/2 | In Progress|  |
 | 3 | API & Pages | 3 | HTTP client, renderers, error handling |
 | 4 | API & Pages | 3 | Page commands, pagination |
 | 5 | Posts & Safety | 4 | Post CRUD, dry-run, confirmation |
