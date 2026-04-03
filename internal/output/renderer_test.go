@@ -126,5 +126,26 @@ func TestRendererSelection_ByFormat(t *testing.T) {
 }
 
 func TestTableRenderer_Render(t *testing.T) {
-	t.Fatal("stub: not yet implemented")
+	headers := []string{"ID", "Name", "Category"}
+	rows := [][]string{{"123", "Test Page", "Brand"}}
+	r := &output.TableRenderer{Headers: headers, Rows: rows}
+
+	var buf bytes.Buffer
+	err := r.Render(&buf)
+	if err != nil {
+		t.Fatalf("Render returned error: %v", err)
+	}
+
+	output := buf.String()
+	outputLower := strings.ToLower(output)
+	for _, h := range headers {
+		if !strings.Contains(outputLower, strings.ToLower(h)) {
+			t.Errorf("table output missing header %q:\n%s", h, output)
+		}
+	}
+	for _, cell := range rows[0] {
+		if !strings.Contains(output, cell) {
+			t.Errorf("table output missing cell value %q:\n%s", cell, output)
+		}
+	}
 }
