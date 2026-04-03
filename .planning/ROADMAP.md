@@ -45,11 +45,11 @@ Plans:
 - Token storage in keyring (user tokens + page tokens + metadata)
 - `fb auth login`, `fb auth logout`, `fb auth status`, `fb auth page list`, `fb auth page use`
 
-**Plans:** 3 plans in 3 waves
+**Plans:** 2/3 plans executed
 
 Plans:
-- [ ] 02-00-PLAN.md — Wave 0: Create test stubs and shared test helpers (Nyquist compliance)
-- [ ] 02-01-PLAN.md — Auth core: keyring metadata methods, types, OAuth browser/remote flow, TokenSource with fb_exchange_token, page derivation, token status
+- [x] 02-00-PLAN.md — Wave 0: Create test stubs and shared test helpers (Nyquist compliance)
+- [x] 02-01-PLAN.md — Auth core: keyring metadata methods, types, OAuth browser/remote flow, TokenSource with fb_exchange_token, page derivation, token status
 - [ ] 02-02-PLAN.md — Auth CLI commands: login, logout, status, page list, page use with Cobra integration + token refresh end-to-end test
 
 **Validation:**
@@ -172,7 +172,7 @@ Plans:
 | Phase | Milestone | Plans | Key Deliverables |
 |-------|-----------|-------|------------------|
 | 1 | Core & Auth | 3 | Bootstrap, keyring, config |
-| 2 | Core & Auth | 3 | Test stubs, OAuth core, auth commands |
+| 2 | 2/3 | In Progress|  |
 | 3 | API & Pages | 3 | HTTP client, renderers, error handling |
 | 4 | API & Pages | 3 | Page commands, pagination |
 | 5 | Posts & Safety | 4 | Post CRUD, dry-run, confirmation |

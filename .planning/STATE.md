@@ -8,7 +8,7 @@ progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 6
-  completed_plans: 3
+  completed_plans: 5
 ---
 
 # State: fbcli
@@ -54,16 +54,19 @@ progress:
 
 ### In Progress
 
-- [ ] Plan 01-02: Keyring storage with OS backend and encrypted file fallback
+- [ ] Plan 02-02: Auth CLI commands
 
 ### Completed Plans
 
 - [x] Plan 01-01: Go module, Cobra root command, global flags, build system
+- [x] Plan 01-02: Keyring storage with OS backend and encrypted file fallback
 - [x] Plan 01-03: Config loader with env var overrides and Cobra integration
+- [x] Plan 02-00: Wave 0 test stubs and shared mock backends
+- [x] Plan 02-01: OAuth flow and token management
 
 ### Upcoming
 
-- [ ] Phase 2 execution
+- [ ] Plan 02-02: Auth CLI commands
 - [ ] Phase 3 execution
 
 ---
@@ -71,9 +74,9 @@ progress:
 ## Current Status
 
 **Phase:** 2
-**Plan:** Not started
+**Plan:** 02-01 Complete
 **Milestone:** 1 (Core CLI & Authentication)
-**Next Action:** Execute plan 01-02 (keyring storage)
+**Next Action:** Execute plan 02-02 (auth CLI commands)
 
 ---
 
