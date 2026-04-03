@@ -287,6 +287,22 @@ func TestTokenRefresh_EndToEnd(t *testing.T) {
 	var meta TokenMetadata
 	require.NoError(t, json.Unmarshal([]byte(metaStr), &meta))
 	assert.Equal(t, "refreshed-token", meta.UserID)
+
+	newExpiry := time.Now().Add(60 * 24 * time.Hour)
+	debugSrv := httptest.NewServer(testhelpers.DebugTokenHandler(
+		true, "user123", []string{"pages_manage_posts"}, newExpiry.Unix(),
+	))
+	defer debugSrv.Close()
+
+	oauthCfg := NewOAuthFlowConfig("client-id", "client-secret", []string{}, store)
+	oauthCfg.DebugEndpoint = debugSrv.URL + "/debug_token"
+
+	status, err := oauthCfg.GetTokenStatus(context.Background(), "test-account")
+	require.NoError(t, err)
+
+	assert.True(t, status.IsValid, "status should be valid after refresh")
+	assert.False(t, status.RequiresRefresh, "token with ~60 day expiry should not require refresh")
+	assert.GreaterOrEqual(t, status.ExpiresInDays, int64(50), "expires_in_days should reflect ~60 day new expiry, not the original ~3 day expiry")
 }
 
 func TestFacebookTokenSource_StoresMetadataOnRefresh(t *testing.T) {
