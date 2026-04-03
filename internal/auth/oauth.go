@@ -32,6 +32,7 @@ type OAuthFlowConfig struct {
 	httpClient    *http.Client
 	TokenEndpoint string
 	DebugEndpoint string
+	PagesEndpoint string
 }
 
 func NewOAuthFlowConfig(clientID, clientSecret string, scopes []string, store keyring.Store) *OAuthFlowConfig {
