@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/spideynolove/fbcli/internal/config"
+	cmdauth "github.com/spideynolove/fbcli/internal/cmd/auth"
 	"github.com/spf13/cobra"
 )
 
@@ -58,6 +59,7 @@ func init() {
 	}
 
 	RootCmd.AddCommand(versionCmd)
+	RootCmd.AddCommand(cmdauth.NewAuthCmd())
 }
 
 func Execute() error {
