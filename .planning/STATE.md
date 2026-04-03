@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-last_updated: "2026-04-03T01:26:32.984Z"
+last_updated: "2026-04-03T04:00:00Z"
 progress:
   total_phases: 6
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 6
-  completed_plans: 5
+  completed_plans: 6
 ---
 
 # State: fbcli
@@ -54,7 +54,7 @@ progress:
 
 ### In Progress
 
-- [ ] Plan 02-02: Auth CLI commands
+(None)
 
 ### Completed Plans
 
@@ -63,20 +63,20 @@ progress:
 - [x] Plan 01-03: Config loader with env var overrides and Cobra integration
 - [x] Plan 02-00: Wave 0 test stubs and shared mock backends
 - [x] Plan 02-01: OAuth flow and token management
+- [x] Plan 02-02: Auth CLI commands
 
 ### Upcoming
 
-- [ ] Plan 02-02: Auth CLI commands
 - [ ] Phase 3 execution
 
 ---
 
 ## Current Status
 
-**Phase:** 2
-**Plan:** 02-01 Complete
+**Phase:** 2 (Complete)
+**Plan:** 02-02 Complete
 **Milestone:** 1 (Core CLI & Authentication)
-**Next Action:** Execute plan 02-02 (auth CLI commands)
+**Next Action:** Phase transition to Phase 03
 
 ---
 
