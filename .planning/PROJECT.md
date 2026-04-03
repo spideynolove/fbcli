@@ -12,14 +12,13 @@ An AI agent can safely publish, read, and manage Facebook Pages without shell-sc
 
 ### Validated
 
-(None yet — ship to validate)
+- [x] OAuth browser flow + manual token import; token refresh; credentials stored in OS keyring (Validated in Phase 02: oauth-flow-token-management)
+- [x] Multi-account support with `--account` flag and `FB_ACCOUNT` env var (Validated in Phase 02: keyring-backed account store)
+- [x] Multi-page support with `--page` flag and `FB_PAGE` env var (Validated in Phase 02: page token storage per-account/per-page)
 
 ### Active
 
 - [ ] Single `fb` binary with grouped subcommands (`fb auth`, `fb pages`, `fb posts`, `fb comments`, `fb media`)
-- [ ] OAuth browser flow + manual token import; token refresh; credentials stored in OS keyring (Secret Service / macOS Keychain / Windows Credential Manager)
-- [ ] Multi-account support with `--account` flag and `FB_ACCOUNT` env var
-- [ ] Multi-page support with `--page` flag and `FB_PAGE` env var
 - [ ] JSON-first output (`--output=json|table|plain`, default `table`) written to stdout; hints/errors to stderr
 - [ ] Deterministic exit codes: 0 = success, 1 = API/user error, 2 = usage error
 - [ ] `--dry-run` flag on all write commands (shows intent, no mutation)
@@ -84,4 +83,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-02 after initialization*
+*Last updated: 2026-04-03 after Phase 02 completion*
