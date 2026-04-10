@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/url"
+	"strings"
 
 	"github.com/spideynolove/fbcli/internal/auth"
 )
@@ -21,6 +22,19 @@ type PagesResult struct {
 		} `json:"cursors"`
 		Next string `json:"next,omitempty"`
 	} `json:"paging,omitempty"`
+}
+
+func validatePageID(id string) error {
+	if id == "" {
+		return fmt.Errorf("invalid page ID: must not be empty")
+	}
+	if strings.ContainsAny(id, "/?&#") {
+		return fmt.Errorf("invalid page ID %q: must not contain /, ?, &, or #", id)
+	}
+	if strings.Contains(strings.ToLower(id), "%2f") {
+		return fmt.Errorf("invalid page ID %q: must not contain encoded slashes", id)
+	}
+	return nil
 }
 
 func (c *Client) GetPages(ctx context.Context, limit int, after string) ([]auth.Page, *PagesResult, error) {
@@ -48,12 +62,16 @@ func (c *Client) GetPages(ctx context.Context, limit int, after string) ([]auth.
 }
 
 func (c *Client) GetPageByID(ctx context.Context, pageID string) (*auth.Page, error) {
+	if err := validatePageID(pageID); err != nil {
+		return nil, err
+	}
+
 	params := url.Values{
 		"fields": {pageDetailFields},
 	}
 
 	var page auth.Page
-	if err := c.Get(ctx, fmt.Sprintf("/%s", pageID), params, &page); err != nil {
+	if err := c.Get(ctx, fmt.Sprintf("/%s", url.PathEscape(pageID)), params, &page); err != nil {
 		return nil, err
 	}
 

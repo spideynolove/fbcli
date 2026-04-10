@@ -252,3 +252,76 @@ func TestGetPageByIDNotFound(t *testing.T) {
 		t.Errorf("expected code 100, got %d", cliErr.Code)
 	}
 }
+
+func TestGetPageByIDBlocksPathTraversal(t *testing.T) {
+	client := meta.NewClient("test-token", meta.WithRetryCount(0))
+
+	_, err := client.GetPageByID(context.Background(), "../me")
+	if err == nil {
+		t.Fatal("expected error for path traversal pageID, got nil")
+	}
+	if !contains(err.Error(), "invalid page ID") {
+		t.Errorf("expected 'invalid page ID' error, got %q", err.Error())
+	}
+}
+
+func TestGetPageByIDBlocksQueryInjection(t *testing.T) {
+	client := meta.NewClient("test-token", meta.WithRetryCount(0))
+
+	_, err := client.GetPageByID(context.Background(), "123?access_token=stolen")
+	if err == nil {
+		t.Fatal("expected error for query injection pageID, got nil")
+	}
+	if !contains(err.Error(), "invalid page ID") {
+		t.Errorf("expected 'invalid page ID' error, got %q", err.Error())
+	}
+}
+
+func TestGetPageByIDBlocksPathInjection(t *testing.T) {
+	client := meta.NewClient("test-token", meta.WithRetryCount(0))
+
+	_, err := client.GetPageByID(context.Background(), "123/permissions")
+	if err == nil {
+		t.Fatal("expected error for path injection pageID, got nil")
+	}
+	if !contains(err.Error(), "invalid page ID") {
+		t.Errorf("expected 'invalid page ID' error, got %q", err.Error())
+	}
+}
+
+func TestGetPageByIDBlocksFragmentInjection(t *testing.T) {
+	client := meta.NewClient("test-token", meta.WithRetryCount(0))
+
+	_, err := client.GetPageByID(context.Background(), "123#fragment")
+	if err == nil {
+		t.Fatal("expected error for fragment injection pageID, got nil")
+	}
+	if !contains(err.Error(), "invalid page ID") {
+		t.Errorf("expected 'invalid page ID' error, got %q", err.Error())
+	}
+}
+
+func TestGetPageByIDBlocksEncodedSlash(t *testing.T) {
+	client := meta.NewClient("test-token", meta.WithRetryCount(0))
+
+	_, err := client.GetPageByID(context.Background(), "123%2Fpermissions")
+	if err == nil {
+		t.Fatal("expected error for encoded slash pageID, got nil")
+	}
+	if !contains(err.Error(), "invalid page ID") {
+		t.Errorf("expected 'invalid page ID' error, got %q", err.Error())
+	}
+}
+
+func contains(s, substr string) bool {
+	return len(s) >= len(substr) && (s == substr || len(s) > 0 && containsStr(s, substr))
+}
+
+func containsStr(s, substr string) bool {
+	for i := 0; i <= len(s)-len(substr); i++ {
+		if s[i:i+len(substr)] == substr {
+			return true
+		}
+	}
+	return false
+}
