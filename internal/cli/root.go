@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"os"
@@ -54,7 +55,7 @@ func init() {
 
 		ctx := NewContext()
 		ctx.Config = cfg
-		cmd.SetContext(cmd.Context())
+		cmd.SetContext(context.WithValue(cmd.Context(), ctxKey{}, ctx))
 
 		return nil
 	}
