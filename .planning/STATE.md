@@ -3,19 +3,19 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-last_updated: "2026-04-03T08:35:00Z"
+last_updated: "2026-04-10T12:09:00Z"
 progress:
   total_phases: 6
   completed_phases: 2
   total_plans: 9
-  completed_plans: 8
+  completed_plans: 9
 ---
 
 # State: fbcli
 
 **Status:** Executing Phase 03
 **Current Milestone:** 1 - Core CLI & Authentication
-**Last Updated:** 2026-04-03
+**Last Updated:** 2026-04-10
 
 ---
 
@@ -66,19 +66,20 @@ progress:
 - [x] Plan 02-02: Auth CLI commands
 - [x] Plan 03-00: Wave 0 dependencies and test stubs
 - [x] Plan 03-02: Output renderer with JSON/table/plain implementations
+- [x] Plan 03-01: Meta API client with retry, rate limits, error normalization
 
 ### Upcoming
 
-- [ ] Plan 03-01: Meta API client
+(None)
 
 ---
 
 ## Current Status
 
 **Phase:** 3
-**Plan:** 03-00 and 03-02 complete, 03-01 pending
+**Plan:** 03-01 complete (all phase 03 plans done)
 **Milestone:** 1 (Core CLI & Authentication)
-**Next Action:** Execute Plan 03-01 (Meta API client)
+**Next Action:** Phase 03 complete, advance to Phase 04
 
 ---
 
@@ -103,6 +104,9 @@ All requirements in REQUIREMENTS.md are Active until shipped and validated.
 | 2025-04-02 | Pages API only (no personal timeline) | Meta platform policy; Pages API is only official surface | ✓ Locked |
 | 2025-04-02 | OS keyring with file fallback for headless CI | Prevents D-Bus failures on servers | ✓ Locked |
 | 2025-04-02 | JSON-first output with table default | Humans get tables, agents get `--output=json` | ✓ Locked |
+| 2026-04-10 | Exported ParseRateUsageHeader for testability | Tests and future observability need access to rate limit parsing | ✓ Locked |
+| 2026-04-10 | Resty v3 AddResponseMiddleware for rate limit handling | v3 API pattern replaces v2 OnAfterResponse | ✓ Locked |
+| 2026-04-10 | Retry checks both HTTP status and Meta error retryable flag | Covers transient API errors that return 4xx with is_transient:true | ✓ Locked |
 
 ---
 

@@ -74,12 +74,12 @@ Plans:
 - Output renderer interface with JSON/table/plain implementations
 - Error normalizer mapping Meta errors to CLI error schema
 
-**Plans:** 3 plans in 2 waves
+**Plans:** 3/3 plans complete
 
 Plans:
 - [x] 03-00-PLAN.md — Wave 0: Install resty v3 and go-pretty v6, create test stubs for meta and output packages [COMPLETE]
-- [ ] 03-01-PLAN.md — Meta API client: resty HTTP client with retry, rate limits, token expiry, error normalizer
-- [ ] 03-02-PLAN.md — Output renderers: Renderer interface with JSON/table/plain implementations
+- [x] 03-01-PLAN.md — Meta API client: resty HTTP client with retry, rate limits, token expiry, error normalizer
+- [x] 03-02-PLAN.md — Output renderers: Renderer interface with JSON/table/plain implementations
 
 **Validation:**
 - HTTP client retries on transient errors
@@ -175,7 +175,7 @@ Plans:
 |-------|-----------|-------|------------------|
 | 1 | Core & Auth | 3 | Bootstrap, keyring, config |
 | 2 | 2/3 | In Progress|  |
-| 3 | API & Pages | 1/3 | HTTP client, renderers, error handling (03-00 done) |
+| 3 | 3/3 | Complete   | 2026-04-10 |
 | 4 | API & Pages | 3 | Page commands, pagination |
 | 5 | Posts & Safety | 4 | Post CRUD, dry-run, confirmation |
 | 6 | Posts & Safety | 4 | Policy engine, schemas, completion |
