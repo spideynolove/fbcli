@@ -1,131 +1,118 @@
 ---
 phase: 04-page-discovery-commands
-reviewed: 2026-04-10T00:00:00Z
+reviewed: 2026-04-11T00:00:00Z
 depth: standard
-files_reviewed: 8
+files_reviewed: 11
 files_reviewed_list:
+  - internal/cli/ctx.go
   - internal/cli/root.go
+  - internal/cli/root_test.go
   - internal/cmd/pages/get.go
   - internal/cmd/pages/get_test.go
   - internal/cmd/pages/list.go
   - internal/cmd/pages/list_test.go
   - internal/cmd/pages/pages.go
+  - internal/config/types.go
   - internal/meta/pages.go
   - internal/meta/pages_test.go
 findings:
-  critical: 1
-  warning: 2
-  info: 3
-  total: 6
+  critical: 0
+  warning: 1
+  info: 4
+  total: 5
 status: issues_found
 ---
 
 # Phase 4: Code Review Report
 
-**Reviewed:** 2026-04-10T00:00:00Z
+**Reviewed:** 2026-04-11T00:00:00Z
 **Depth:** standard
-**Files Reviewed:** 8
+**Files Reviewed:** 11
 **Status:** issues_found
 
 ## Summary
 
-Reviewed the page discovery command layer: `pages list`, `pages get`, the Meta API client methods, and associated tests. The code is well-structured, access tokens are properly sanitized before output, and test coverage is solid. However, one critical bug was found in `root.go` where the constructed CLI context is created but never attached to the cobra command's context, making downstream context-dependent operations impossible. Additionally, a path traversal risk exists in `GetPageByID` due to unsanitized `pageID`, and the `configFromCmd` helper always returns a default config rather than the one loaded in `PersistentPreRunE`.
+Reviewed the full page discovery command layer across 11 files: CLI root/bootstrap, config context, pages subcommands (list, get), Meta API client methods, and all associated tests. The code is well-structured and demonstrates good security practices -- access tokens are sanitized before output, page IDs are validated against path traversal and injection, and `url.PathEscape` provides a second layer of defense. The config context propagation from `PersistentPreRunE` through `config.NewContext` to `configFromCmd` is correctly implemented.
 
-## Critical Issues
-
-### CR-01: CLI context created but never attached to command
-
-**File:** `internal/cli/root.go:55-58`
-**Issue:** In `PersistentPreRunE`, a new `Context` is created and populated with the loaded config, but `cmd.SetContext()` is called with `cmd.Context()` -- the original, unmodified context. The constructed `ctx` variable is never used. This means the config and any future context values loaded in `PersistentPreRunE` are silently discarded, so subcommands that call `configFromCmd(cmd)` cannot retrieve the actual resolved config from the command's context.
-
-```go
-ctx := NewContext()
-ctx.Config = cfg
-cmd.SetContext(cmd.Context()) // BUG: sets original context, not the new one
-```
-
-**Fix:**
-```go
-ctx := NewContext()
-ctx.Config = cfg
-cmd.SetContext(context.WithValue(cmd.Context(), ctxKey{}, ctx))
-```
-
-Or, minimally, to attach the context value so downstream code can retrieve it:
-```go
-ctx := NewContext()
-ctx.Config = cfg
-cmd.SetContext(context.WithValue(cmd.Context(), configContextKey{}, ctx))
-```
-
-This requires a corresponding update in `configFromCmd` to extract the config from the command's context rather than always returning `config.Default()`.
+One warning was found in test code: `TestResolveFlagsWithChanges` executes `RootCmd` without setting an output writer, risking panics or writing to a previous test's buffer. Several info-level items cover redundant test helpers and an incomplete percent-encoding check in the page ID validator (mitigated by `url.PathEscape`).
 
 ## Warnings
 
-### WR-01: pageID passed directly into URL path without sanitization
+### WR-01: TestResolveFlagsWithChanges executes RootCmd without SetOutput
 
-**File:** `internal/meta/pages.go:56`
-**Issue:** The `pageID` parameter is interpolated into the URL path via `fmt.Sprintf("/%s", pageID)`. If a caller passes a crafted value like `../me` or `me/accounts?limit=1000&access_token= stolen`, it becomes a path traversal that could hit unintended Graph API endpoints. While the current callers (Cobra commands with `ExactArgs(1)`) constrain input somewhat, the `Client.GetPageByID` method is exported and should be hardened.
+**File:** `internal/cli/root_test.go:197-209`
+**Issue:** `TestResolveFlagsWithChanges` calls `RootCmd.Execute()` on line 199 without first calling `SetOutput(buf)`. Every other test in this file calls `SetOutput` before executing. If this test runs after a test that set output to a `bytes.Buffer` scoped to that test function, `RootCmd` holds a dangling reference to a finalized buffer. If it runs first (alphabetically it does not), `RootCmd` still writes to `os.Stdout` which is incorrect for a unit test. Additionally, the test calls `RootCmd.Execute()` with `--account`, `--output`, and `--readonly` flags followed by `version`, which triggers `PersistentPreRunE` and config loading. Since `HOME` is not overridden in this test, it may load the developer's real `~/.fbcli/config.json` or fail depending on environment, making this test non-hermetic.
 
 **Fix:**
 ```go
-func (c *Client) GetPageByID(ctx context.Context, pageID string) (*auth.Page, error) {
-    if pageID == "" || strings.ContainsAny(pageID, "/?&=#") {
-        return nil, fmt.Errorf("invalid page ID: %q", pageID)
-    }
-    params := url.Values{
-        "fields": {pageDetailFields},
-    }
-    var page auth.Page
-    if err := c.Get(ctx, "/"+url.PathEscape(pageID), params, &page); err != nil {
-        return nil, err
-    }
-    return &page, nil
-}
-```
+func TestResolveFlagsWithChanges(t *testing.T) {
+    dir := t.TempDir()
+    t.Setenv("HOME", dir)
 
-### WR-02: configFromCmd always returns default config, ignoring PersistentPreRunE
+    cfg := config.Default()
+    cfg.DefaultAccount = "config-acct"
+    cfg.OutputFormat = "json"
 
-**File:** `internal/cmd/pages/list.go:98-100`
-**Issue:** The `configFromCmd` function always returns `config.Default()` instead of reading the config that was loaded and resolved in `root.go`'s `PersistentPreRunE`. This means any config file values (keyring backend, default account, etc.) are ignored at runtime. This is the downstream effect of CR-01 -- since the context is never attached, the config cannot be retrieved from it.
+    buf := new(bytes.Buffer)
+    SetOutput(buf)
+    RootCmd.SetArgs([]string{"--account", "flag-acct", "--output", "plain", "--readonly", "version"})
+    RootCmd.Execute()
 
-```go
-func configFromCmd(cmd *cobra.Command) *config.Config {
-    return config.Default()
-}
-```
+    pf := RootCmd.PersistentFlags()
+    ResolveFlags(RootCmd, cfg)
 
-**Fix:** Extract config from the command's context after CR-01 is fixed:
-```go
-func configFromCmd(cmd *cobra.Command) *config.Config {
-    if ctx, ok := cmd.Context().Value(configContextKey{}).(*cli.Context); ok && ctx.Config != nil {
-        return ctx.Config
-    }
-    return config.Default()
+    assert.True(t, pf.Changed("account"))
+    assert.Equal(t, "flag-acct", cfg.DefaultAccount)
+    assert.True(t, pf.Changed("output"))
+    assert.Equal(t, "plain", cfg.OutputFormat)
+    assert.True(t, pf.Changed("readonly"))
+    assert.True(t, cfg.Readonly)
 }
 ```
 
 ## Info
 
-### IN-01: NewTestPagesServer returns unused client value
+### IN-01: Custom contains/containsStr reimplements strings.Contains
 
-**File:** `internal/cmd/pages/list_test.go:17`
-**Issue:** `newTestPagesServer` returns both a `*meta.Client` and an `*httptest.Server`, but all callers in the same file discard the client (`_, srv := newTestPagesServer(...)`) and construct their own via `runPagesListCommand`. This is harmless but the returned client is wasted allocation.
+**File:** `internal/meta/pages_test.go:316-327`
+**Issue:** The `contains` and `containsStr` functions are hand-rolled implementations of `strings.Contains`. This adds unnecessary code that must be maintained and understood by readers. Go's standard library `strings.Contains` handles the edge cases (empty substring, substring longer than string) correctly.
 
-**Fix:** Either use the returned client in tests or change the helper to only return the server.
+**Fix:** Replace all calls to `contains(err.Error(), ...)` with `strings.Contains(err.Error(), ...)` and remove both helper functions. The `strings` import is already present in the file.
 
-### IN-02: Unused import "auth" in list.go sanitization
+### IN-02: validatePageID checks encoded slash but not other encoded delimiters
 
-**File:** `internal/cmd/pages/list.go:9`
-**Issue:** The `auth` import is used only for the `auth.Page` type in the sanitization loop. While technically used, the code manually clears `AccessToken` on each page. This is correct but could be simplified with a helper method on `auth.Page` that returns a sanitized copy, reducing duplication between `get.go` and `list.go`.
+**File:** `internal/meta/pages.go:34`
+**Issue:** The validator explicitly checks for `%2f` (encoded `/`) but does not check for `%26` (`&`), `%3f` (`?`), or `%23` (`#`). A value like `123%26access_token%3Dstolen` would pass `validatePageID` since `%26` and `%3D` are not in the checked set. However, `url.PathEscape` on line 74 re-encodes the `%` character as `%25`, so the actual HTTP request would send `123%2526access_token%253Dstolen` -- the server decodes this as the literal string `123%26access_token%3Dstolen`, not as query parameters. The defense is effective but the validator is incomplete as a standalone check.
 
-### IN-03: Global mutable variables for list flags
+**Fix:** For completeness, either add checks for `%26`, `%3f`, `%23` or simply check for any `%` character:
+```go
+if strings.Contains(id, "%") {
+    return fmt.Errorf("invalid page ID %q: must not contain percent-encoded characters", id)
+}
+```
 
-**File:** `internal/cmd/pages/list.go:17-20`
-**Issue:** `listLimit` and `listAfter` are package-level `var` declarations bound to Cobra flags via `init()`. This pattern (Cobra recommended) works but makes the package untestable for concurrent flag registration. The same pattern is used for `getCmd` and `listCmd`. No action needed now, but consider localizing flags inside the command's `RunE` closure for future commands.
+### IN-03: Global flag variables in global_flags.go are process-wide mutable state
+
+**File:** `internal/cli/global_flags.go:8-15`
+**Issue:** The package-level `var` declarations (`Account`, `Page`, `Output`, etc.) are bound to Cobra flags via `StringVarP`/`BoolVarP` in `init()`. Since Cobra parses flags into these globals, they are shared mutable state for the entire process. This is the standard Cobra pattern and works correctly for a CLI (single invocation), but it means the `ResolveFlags` function reads from globals that could be stale if called at the wrong time. The tests in `root_test.go` demonstrate this fragility -- tests must carefully sequence `SetArgs` and `Execute` calls.
+
+**Fix:** Acceptable for a CLI application. No change needed now. For future commands, consider binding flags to local variables within command closures instead.
+
+### IN-04: get.go duplicates sanitization pattern from list.go
+
+**File:** `internal/cmd/pages/get.go:50-51`
+**Issue:** The token sanitization pattern (`sanitized := *page; sanitized.AccessToken = ""`) is duplicated between `get.go` (line 50-51) and `list.go` (line 63-67). If the `auth.Page` struct gains additional sensitive fields, both locations must be updated.
+
+**Fix:** Consider adding a `Sanitize()` method to `auth.Page` that returns a copy with sensitive fields cleared:
+```go
+func (p Page) Sanitized() Page {
+    p.AccessToken = ""
+    return p
+}
+```
 
 ---
 
-_Reviewed: 2026-04-10T00:00:00Z_
+_Reviewed: 2026-04-11T00:00:00Z_
 _Reviewer: Claude (gsd-code-reviewer)_
 _Depth: standard_
