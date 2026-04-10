@@ -11,7 +11,11 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"github.com/spideynolove/fbcli/internal/config"
 	"github.com/spideynolove/fbcli/internal/meta"
+	"github.com/spf13/cobra"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func newTestPagesServer(handler http.HandlerFunc) (*meta.Client, *httptest.Server) {
@@ -203,5 +207,49 @@ func TestPagesListPagination(t *testing.T) {
 	errOut := stderr.String()
 	if !strings.Contains(errOut, "More results: use --after def") {
 		t.Errorf("expected stderr pagination hint, got: %s", errOut)
+	}
+}
+
+func TestConfigFromCmdWithContext(t *testing.T) {
+	cfg := &config.Config{
+		DefaultPage:    "ctx-page-123",
+		DefaultAccount: "ctx-acct-456",
+	}
+
+	cmd := &cobra.Command{}
+	cmd.SetContext(config.NewContext(context.Background(), cfg))
+
+	result := configFromCmd(cmd)
+	require.NotNil(t, result)
+	assert.Equal(t, "ctx-page-123", result.DefaultPage)
+	assert.Equal(t, "ctx-acct-456", result.DefaultAccount)
+}
+
+func TestConfigFromCmdFallback(t *testing.T) {
+	cmd := &cobra.Command{}
+	cmd.SetContext(context.Background())
+
+	result := configFromCmd(cmd)
+	require.NotNil(t, result)
+	assert.Equal(t, "table", result.OutputFormat)
+	assert.Equal(t, "auto", result.KeyringBackend)
+}
+
+func TestResolveAccountPrecedence(t *testing.T) {
+	tests := []struct {
+		name        string
+		flagAccount string
+		cfgDefault  string
+		expected    string
+	}{
+		{"flag overrides config", "flag-acct", "cfg-acct", "flag-acct"},
+		{"config when no flag", "", "cfg-acct", "cfg-acct"},
+		{"default when both empty", "", "", "default"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result := resolveAccount(tt.flagAccount, tt.cfgDefault)
+			assert.Equal(t, tt.expected, result)
+		})
 	}
 }

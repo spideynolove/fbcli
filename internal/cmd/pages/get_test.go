@@ -9,7 +9,11 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/spideynolove/fbcli/internal/config"
 	"github.com/spideynolove/fbcli/internal/meta"
+	"github.com/spf13/cobra"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestPagesGetCmd(t *testing.T) {
@@ -119,4 +123,29 @@ func TestPagesGetPageSelect(t *testing.T) {
 	if err != nil {
 		t.Errorf("expected ExactArgs(1) to accept one arg, got: %v", err)
 	}
+}
+
+func TestGetConfigFromCmdWithContext(t *testing.T) {
+	cfg := &config.Config{
+		DefaultPage:    "get-ctx-page",
+		DefaultAccount: "get-ctx-acct",
+	}
+
+	cmd := &cobra.Command{}
+	cmd.SetContext(config.NewContext(context.Background(), cfg))
+
+	result := configFromCmd(cmd)
+	require.NotNil(t, result)
+	assert.Equal(t, "get-ctx-page", result.DefaultPage)
+	assert.Equal(t, "get-ctx-acct", result.DefaultAccount)
+}
+
+func TestGetConfigFromCmdFallback(t *testing.T) {
+	cmd := &cobra.Command{}
+	cmd.SetContext(context.Background())
+
+	result := configFromCmd(cmd)
+	require.NotNil(t, result)
+	assert.Equal(t, "table", result.OutputFormat)
+	assert.Equal(t, "auto", result.KeyringBackend)
 }
