@@ -2,7 +2,7 @@
 
 **Version:** 1.0
 **Granularity:** Coarse (3-5 phases, 1-3 plans each)
-**Last Updated:** 2026-04-03
+**Last Updated:** 2026-04-10
 
 ---
 
@@ -99,10 +99,12 @@ Plans:
 - Pagination support for list operations
 - Page selection via `--page` flag and `FB_PAGE` env
 
-**Plans:**
-1. Implement Page API client (list, get)
-2. Implement Page commands with renderers
-3. Implement pagination cursor support
+**Plans:** 3 plans in 3 waves
+
+Plans:
+- [ ] 04-00-PLAN.md — Wave 0: Test stubs and package scaffolding for pages commands
+- [ ] 04-01-PLAN.md — Page API client: GetPages with pagination, GetPageByID with extended fields
+- [ ] 04-02-PLAN.md — Pages CLI commands: list, get with output rendering, token sanitization, page selection
 
 **Validation:**
 - `fb pages list` returns Pages in table/JSON
@@ -110,7 +112,7 @@ Plans:
 - `--limit` and `--after` work correctly
 - `FB_PAGE` env var sets default page
 
-**Requirements Satisfied:** R2.2, R2.4, R3.7
+**Requirements Satisfied:** R2.1, R2.2, R2.4, R3.7
 
 ---
 
@@ -212,4 +214,4 @@ Plans:
 
 ## Next Action
 
-Run `/gsd:execute-phase 3` to execute Phase 3: Meta API Client & Output Rendering
+Run `/gsd:execute-phase 04` to execute Phase 4: Page Discovery Commands
