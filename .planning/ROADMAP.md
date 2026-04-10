@@ -102,9 +102,9 @@ Plans:
 **Plans:** 3 plans in 3 waves
 
 Plans:
-- [ ] 04-00-PLAN.md — Wave 0: Test stubs and package scaffolding for pages commands
-- [ ] 04-01-PLAN.md — Page API client: GetPages with pagination, GetPageByID with extended fields
-- [ ] 04-02-PLAN.md — Pages CLI commands: list, get with output rendering, token sanitization, page selection
+- [x] 04-00-PLAN.md — Wave 0: Test stubs and package scaffolding for pages commands
+- [x] 04-01-PLAN.md — Page API client: GetPages with pagination, GetPageByID with extended fields
+- [x] 04-02-PLAN.md — Pages CLI commands: list, get with output rendering, token sanitization, page selection
 
 **Validation:**
 - `fb pages list` returns Pages in table/JSON
