@@ -84,7 +84,7 @@ func IsRetryableHTTPError(statusCode int) bool {
 	}
 }
 
-func parseRateUsageHeader(header string) float64 {
+func ParseRateUsageHeader(header string) float64 {
 	if header == "" {
 		return 0
 	}
