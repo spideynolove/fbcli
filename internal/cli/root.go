@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"context"
 	"fmt"
 	"io"
 	"os"
@@ -53,9 +52,7 @@ func init() {
 
 		ResolveFlags(cmd, cfg)
 
-		ctx := NewContext()
-		ctx.Config = cfg
-		cmd.SetContext(context.WithValue(cmd.Context(), ctxKey{}, ctx))
+		cmd.SetContext(config.NewContext(cmd.Context(), cfg))
 
 		return nil
 	}

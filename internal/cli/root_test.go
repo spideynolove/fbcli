@@ -101,12 +101,6 @@ func TestHelpWorks(t *testing.T) {
 	assert.NoError(t, err)
 }
 
-func TestNewContext(t *testing.T) {
-	ctx := NewContext()
-	assert.NotNil(t, ctx)
-	assert.Nil(t, ctx.Config)
-}
-
 func TestConfigFromContextReturnsNilForBareContext(t *testing.T) {
 	result := ConfigFromContext(context.Background())
 	assert.Nil(t, result)
@@ -117,10 +111,8 @@ func TestConfigFromContextValues(t *testing.T) {
 		DefaultAccount: "test-acct",
 		OutputFormat:   "json",
 	}
-	cliCtx := NewContext()
-	cliCtx.Config = cfg
 
-	ctx := context.WithValue(context.Background(), ctxKey{}, cliCtx)
+	ctx := config.NewContext(context.Background(), cfg)
 	result := ConfigFromContext(ctx)
 	require.NotNil(t, result)
 	assert.Equal(t, cfg, result)
@@ -129,7 +121,7 @@ func TestConfigFromContextValues(t *testing.T) {
 }
 
 func TestConfigFromContextReturnsNilWithoutCliContext(t *testing.T) {
-	ctx := context.WithValue(context.Background(), ctxKey{}, nil)
+	ctx := context.WithValue(context.Background(), struct{}{}, nil)
 	result := ConfigFromContext(ctx)
 	assert.Nil(t, result)
 }

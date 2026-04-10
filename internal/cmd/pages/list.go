@@ -96,6 +96,9 @@ func runPagesListCommand(ctx context.Context, token string, limit int, after str
 }
 
 func configFromCmd(cmd *cobra.Command) *config.Config {
+	if cfg := config.FromContext(cmd.Context()); cfg != nil {
+		return cfg
+	}
 	return config.Default()
 }
 
