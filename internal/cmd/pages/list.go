@@ -39,7 +39,7 @@ var listCmd = &cobra.Command{
 			return fmt.Errorf("not authenticated: %w", err)
 		}
 
-		return runPagesListCommand(cmd.Context(), token, listLimit, listAfter, outputFmt, verbose, cmd.OutOrStdout(), cmd.ErrOrStderr())
+		return runPagesListCommand(cmd.Context(), token, listLimit, listAfter, outputFmt, verbose, cmd.OutOrStdout(), cmd.ErrOrStderr(), "")
 	},
 }
 
@@ -48,8 +48,12 @@ func init() {
 	listCmd.Flags().StringVar(&listAfter, "after", "", "Pagination cursor for next page of results")
 }
 
-func runPagesListCommand(ctx context.Context, token string, limit int, after string, outputFmt string, verbose bool, out io.Writer, errOut io.Writer) error {
-	client := meta.NewClient(token, meta.WithVerbose(verbose))
+func runPagesListCommand(ctx context.Context, token string, limit int, after string, outputFmt string, verbose bool, out io.Writer, errOut io.Writer, baseURL string) error {
+	opts := []meta.ClientOption{meta.WithVerbose(verbose)}
+	if baseURL != "" {
+		opts = append(opts, meta.WithBaseURL(baseURL))
+	}
+	client := meta.NewClient(token, opts...)
 
 	pages, result, err := client.GetPages(ctx, limit, after)
 	if err != nil {
