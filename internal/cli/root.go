@@ -8,6 +8,7 @@ import (
 	"github.com/spideynolove/fbcli/internal/config"
 	cmdauth "github.com/spideynolove/fbcli/internal/cmd/auth"
 	cmdpages "github.com/spideynolove/fbcli/internal/cmd/pages"
+	cmdposts "github.com/spideynolove/fbcli/internal/cmd/posts"
 	"github.com/spf13/cobra"
 )
 
@@ -60,6 +61,7 @@ func init() {
 	RootCmd.AddCommand(versionCmd)
 	RootCmd.AddCommand(cmdauth.NewAuthCmd())
 	RootCmd.AddCommand(cmdpages.NewPagesCmd())
+	RootCmd.AddCommand(cmdposts.NewPostsCmd())
 }
 
 func Execute() error {
