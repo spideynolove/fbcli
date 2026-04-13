@@ -22,13 +22,13 @@ An AI agent can safely publish, read, and manage Facebook Pages without shell-sc
 - [ ] JSON-first output (`--output=json|table|plain`, default `table`) written to stdout; hints/errors to stderr
 - [ ] Deterministic exit codes: 0 = success, 1 = API/user error, 2 = usage error
 - [ ] `--dry-run` flag on all write commands (shows intent, no mutation)
-- [ ] `--readonly` mode — refuses all mutating operations
-- [ ] Command allowlist in config — restrict which commands a subagent may call
+- [x] `--readonly` mode — refuses all mutating operations (Validated in Phase 06: policy-engine-agent-features)
+- [x] Command allowlist in config — restrict which commands a subagent may call (Validated in Phase 06: policy-engine-agent-features)
 - [ ] `--confirm` flag / interactive prompt before destructive/publishing actions
 - [ ] Page CRUD: list pages, get page details
 - [ ] Post CRUD: create, list, get, update, delete Page posts
 - [ ] Scheduled post publishing (`--scheduled-time`)
-- [ ] JSON schemas in `schemas/` for agent tooling introspection
+- [x] JSON schemas for agent tooling introspection via `fb schema export` (Validated in Phase 06: policy-engine-agent-features)
 
 ### Out of Scope
 
@@ -83,4 +83,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-03 after Phase 02 completion*
+*Last updated: 2026-04-13 after Phase 06 completion*
