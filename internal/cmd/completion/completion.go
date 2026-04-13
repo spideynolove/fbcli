@@ -4,11 +4,10 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/spideynolove/fbcli/internal/cli"
 	"github.com/spf13/cobra"
 )
 
-func NewCompletionCmd() *cobra.Command {
+func NewCompletionCmd(rootCmd *cobra.Command) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:       "completion [bash|zsh|fish|powershell]",
 		Short:     "Generate shell completion script",
@@ -40,7 +39,7 @@ PowerShell:
 		Args:      cobra.ExactValidArgs(1),
 		ValidArgs: []string{"bash", "zsh", "fish", "powershell"},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return runCompletion(cli.RootCmd, cmd.OutOrStdout(), args[0])
+			return runCompletion(rootCmd, cmd.OutOrStdout(), args[0])
 		},
 	}
 	return cmd

@@ -7,8 +7,11 @@ import (
 
 	"github.com/spideynolove/fbcli/internal/config"
 	cmdauth "github.com/spideynolove/fbcli/internal/cmd/auth"
+	cmdcompletion "github.com/spideynolove/fbcli/internal/cmd/completion"
 	cmdpages "github.com/spideynolove/fbcli/internal/cmd/pages"
+	cmdpolicy "github.com/spideynolove/fbcli/internal/cmd/policy"
 	cmdposts "github.com/spideynolove/fbcli/internal/cmd/posts"
+	cmdschema "github.com/spideynolove/fbcli/internal/cmd/schema"
 	"github.com/spideynolove/fbcli/internal/policy"
 	"github.com/spf13/cobra"
 )
@@ -68,6 +71,9 @@ func init() {
 	RootCmd.AddCommand(cmdauth.NewAuthCmd())
 	RootCmd.AddCommand(cmdpages.NewPagesCmd())
 	RootCmd.AddCommand(cmdposts.NewPostsCmd())
+	RootCmd.AddCommand(cmdcompletion.NewCompletionCmd(RootCmd))
+	RootCmd.AddCommand(cmdpolicy.NewPolicyCmd())
+	RootCmd.AddCommand(cmdschema.NewSchemaExportCmd(RootCmd))
 }
 
 func Execute() error {
