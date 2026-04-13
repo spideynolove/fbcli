@@ -21,7 +21,8 @@ func TestReadonlyBlocksMutating(t *testing.T) {
 	checker := NewChecker(cfg)
 
 	root := &cobra.Command{Use: "fb"}
-	mutating := newTestCmd("create", map[string]string{IsMutating: "true"}, root)
+	postsGrp := newTestCmd("posts", nil, root)
+	mutating := newTestCmd("create", map[string]string{IsMutating: "true"}, postsGrp)
 
 	err := checker.CheckCommand(mutating)
 	if err == nil {
@@ -37,7 +38,8 @@ func TestReadonlyAllowsReadOnly(t *testing.T) {
 	checker := NewChecker(cfg)
 
 	root := &cobra.Command{Use: "fb"}
-	readOnly := newTestCmd("list", nil, root)
+	postsGrp := newTestCmd("posts", nil, root)
+	readOnly := newTestCmd("list", nil, postsGrp)
 
 	err := checker.CheckCommand(readOnly)
 	if err != nil {
@@ -50,7 +52,8 @@ func TestAllowlistBlocksDenied(t *testing.T) {
 	checker := NewChecker(cfg)
 
 	root := &cobra.Command{Use: "fb"}
-	cmd := newTestCmd("create", nil, root)
+	postsGrp := newTestCmd("posts", nil, root)
+	cmd := newTestCmd("create", nil, postsGrp)
 
 	err := checker.CheckCommand(cmd)
 	if err == nil {
@@ -66,7 +69,8 @@ func TestAllowlistAllowsListed(t *testing.T) {
 	checker := NewChecker(cfg)
 
 	root := &cobra.Command{Use: "fb"}
-	cmd := newTestCmd("create", nil, root)
+	postsGrp := newTestCmd("posts", nil, root)
+	cmd := newTestCmd("create", nil, postsGrp)
 
 	err := checker.CheckCommand(cmd)
 	if err != nil {
@@ -79,7 +83,8 @@ func TestEmptyAllowlistAllowsAll(t *testing.T) {
 	checker := NewChecker(cfg)
 
 	root := &cobra.Command{Use: "fb"}
-	cmd := newTestCmd("create", map[string]string{IsMutating: "true"}, root)
+	postsGrp := newTestCmd("posts", nil, root)
+	cmd := newTestCmd("create", map[string]string{IsMutating: "true"}, postsGrp)
 
 	err := checker.CheckCommand(cmd)
 	if err != nil {
@@ -92,7 +97,8 @@ func TestAllowlistGlobPatterns(t *testing.T) {
 	checker := NewChecker(cfg)
 
 	root := &cobra.Command{Use: "fb"}
-	cmd := newTestCmd("create", nil, root)
+	postsGrp := newTestCmd("posts", nil, root)
+	cmd := newTestCmd("create", nil, postsGrp)
 
 	err := checker.CheckCommand(cmd)
 	if err != nil {
@@ -102,13 +108,14 @@ func TestAllowlistGlobPatterns(t *testing.T) {
 
 func TestCheckCommand(t *testing.T) {
 	cfg := &config.Config{
-		Readonly: true,
+		Readonly:  true,
 		Allowlist: []string{"posts create"},
 	}
 	checker := NewChecker(cfg)
 
 	root := &cobra.Command{Use: "fb"}
-	mutating := newTestCmd("create", map[string]string{IsMutating: "true"}, root)
+	postsGrp := newTestCmd("posts", nil, root)
+	mutating := newTestCmd("create", map[string]string{IsMutating: "true"}, postsGrp)
 
 	err := checker.CheckCommand(mutating)
 	if err == nil {
