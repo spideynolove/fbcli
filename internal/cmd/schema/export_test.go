@@ -30,8 +30,14 @@ func TestSchemaExportPost(t *testing.T) {
 	err = json.Unmarshal(buf.Bytes(), &result)
 	require.NoError(t, err)
 
-	props, ok := result["properties"].(map[string]interface{})
-	require.True(t, ok, "schema should have properties object")
+	defs, ok := result["$defs"].(map[string]interface{})
+	require.True(t, ok, "schema should have $defs object")
+
+	postDef, ok := defs["Post"].(map[string]interface{})
+	require.True(t, ok, "$defs should contain Post definition")
+
+	props, ok := postDef["properties"].(map[string]interface{})
+	require.True(t, ok, "Post definition should have properties object")
 
 	assert.Contains(t, props, "id", "Post schema should have 'id' property")
 	assert.Contains(t, props, "message", "Post schema should have 'message' property")
