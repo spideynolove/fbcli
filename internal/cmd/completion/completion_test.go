@@ -1,23 +1,48 @@
 package completion
 
-import "testing"
+import (
+	"bytes"
+	"testing"
+
+	"github.com/spideynolove/fbcli/internal/cli"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
 
 func TestCompletionGenerationBash(t *testing.T) {
-	t.Fatal("TODO: implement TestCompletionGenerationBash - verify bash completion script generation outputs valid shell")
+	var buf bytes.Buffer
+	err := runCompletion(cli.RootCmd, &buf, "bash")
+	require.NoError(t, err)
+	output := buf.String()
+	assert.Contains(t, output, "complete")
 }
 
 func TestCompletionGenerationZsh(t *testing.T) {
-	t.Fatal("TODO: implement TestCompletionGenerationZsh - verify zsh completion script generation outputs valid shell")
+	var buf bytes.Buffer
+	err := runCompletion(cli.RootCmd, &buf, "zsh")
+	require.NoError(t, err)
+	output := buf.String()
+	assert.Contains(t, output, "#compdef")
 }
 
 func TestCompletionGenerationFish(t *testing.T) {
-	t.Fatal("TODO: implement TestCompletionGenerationFish - verify fish completion script generation outputs valid shell")
+	var buf bytes.Buffer
+	err := runCompletion(cli.RootCmd, &buf, "fish")
+	require.NoError(t, err)
+	output := buf.String()
+	assert.Contains(t, output, "complete")
 }
 
 func TestCompletionGenerationPowerShell(t *testing.T) {
-	t.Fatal("TODO: implement TestCompletionGenerationPowerShell - verify powershell completion script generation")
+	var buf bytes.Buffer
+	err := runCompletion(cli.RootCmd, &buf, "powershell")
+	require.NoError(t, err)
+	output := buf.String()
+	assert.Contains(t, output, "Register-ArgumentCompleter")
 }
 
 func TestCompletionInvalidShell(t *testing.T) {
-	t.Fatal("TODO: implement TestCompletionInvalidShell - verify error for unsupported shell name")
+	var buf bytes.Buffer
+	err := runCompletion(cli.RootCmd, &buf, "invalid-shell")
+	assert.Error(t, err, "invalid shell should return error")
 }
