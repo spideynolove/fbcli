@@ -10,7 +10,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func NewSchemaExportCmd(rootCmd *cobra.Command) *cobra.Command {
+func NewSchemaExportCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:       "export [post|all]",
 		Short:     "Export JSON schemas for CLI data types",

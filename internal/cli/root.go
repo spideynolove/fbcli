@@ -73,7 +73,7 @@ func init() {
 	RootCmd.AddCommand(cmdposts.NewPostsCmd())
 	RootCmd.AddCommand(cmdcompletion.NewCompletionCmd(RootCmd))
 	RootCmd.AddCommand(cmdpolicy.NewPolicyCmd())
-	RootCmd.AddCommand(cmdschema.NewSchemaExportCmd(RootCmd))
+	RootCmd.AddCommand(cmdschema.NewSchemaExportCmd())
 }
 
 func Execute() error {
