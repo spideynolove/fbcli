@@ -1,31 +1,120 @@
 package policy
 
-import "testing"
+import (
+	"strings"
+	"testing"
+
+	"github.com/spideynolove/fbcli/internal/config"
+	"github.com/spf13/cobra"
+)
+
+func newTestCmd(use string, annotations map[string]string, parent *cobra.Command) *cobra.Command {
+	cmd := &cobra.Command{Use: use, Annotations: annotations}
+	if parent != nil {
+		parent.AddCommand(cmd)
+	}
+	return cmd
+}
 
 func TestReadonlyBlocksMutating(t *testing.T) {
-	t.Fatal("TODO: implement TestReadonlyBlocksMutating - verify Checker blocks commands with IsMutating=true annotation when cfg.Readonly=true")
+	cfg := &config.Config{Readonly: true}
+	checker := NewChecker(cfg)
+
+	root := &cobra.Command{Use: "fb"}
+	mutating := newTestCmd("create", map[string]string{IsMutating: "true"}, root)
+
+	err := checker.CheckCommand(mutating)
+	if err == nil {
+		t.Fatal("expected error for mutating command in readonly mode")
+	}
+	if !strings.Contains(err.Error(), "readonly mode") {
+		t.Fatalf("expected error to contain 'readonly mode', got: %v", err)
+	}
 }
 
 func TestReadonlyAllowsReadOnly(t *testing.T) {
-	t.Fatal("TODO: implement TestReadonlyAllowsReadOnly - verify Checker allows commands without IsMutating annotation when cfg.Readonly=true")
+	cfg := &config.Config{Readonly: true}
+	checker := NewChecker(cfg)
+
+	root := &cobra.Command{Use: "fb"}
+	readOnly := newTestCmd("list", nil, root)
+
+	err := checker.CheckCommand(readOnly)
+	if err != nil {
+		t.Fatalf("expected nil error for read-only command in readonly mode, got: %v", err)
+	}
 }
 
 func TestAllowlistBlocksDenied(t *testing.T) {
-	t.Fatal("TODO: implement TestAllowlistBlocksDenied - verify Checker blocks commands not in Allowlist when Allowlist is non-empty")
+	cfg := &config.Config{Allowlist: []string{"pages list"}}
+	checker := NewChecker(cfg)
+
+	root := &cobra.Command{Use: "fb"}
+	cmd := newTestCmd("create", nil, root)
+
+	err := checker.CheckCommand(cmd)
+	if err == nil {
+		t.Fatal("expected error for command not in allowlist")
+	}
+	if !strings.Contains(err.Error(), "not allowed") {
+		t.Fatalf("expected error to contain 'not allowed', got: %v", err)
+	}
 }
 
 func TestAllowlistAllowsListed(t *testing.T) {
-	t.Fatal("TODO: implement TestAllowlistAllowsListed - verify Checker allows commands in Allowlist when Allowlist is non-empty")
+	cfg := &config.Config{Allowlist: []string{"posts create"}}
+	checker := NewChecker(cfg)
+
+	root := &cobra.Command{Use: "fb"}
+	cmd := newTestCmd("create", nil, root)
+
+	err := checker.CheckCommand(cmd)
+	if err != nil {
+		t.Fatalf("expected nil error for command in allowlist, got: %v", err)
+	}
 }
 
 func TestEmptyAllowlistAllowsAll(t *testing.T) {
-	t.Fatal("TODO: implement TestEmptyAllowlistAllowsAll - verify Checker allows all commands when Allowlist is empty")
+	cfg := &config.Config{Allowlist: []string{}}
+	checker := NewChecker(cfg)
+
+	root := &cobra.Command{Use: "fb"}
+	cmd := newTestCmd("create", map[string]string{IsMutating: "true"}, root)
+
+	err := checker.CheckCommand(cmd)
+	if err != nil {
+		t.Fatalf("expected nil error with empty allowlist, got: %v", err)
+	}
 }
 
 func TestAllowlistGlobPatterns(t *testing.T) {
-	t.Fatal("TODO: implement TestAllowlistGlobPatterns - verify Allowlist supports glob patterns like 'posts:*' matching 'posts create'")
+	cfg := &config.Config{Allowlist: []string{"posts:*"}}
+	checker := NewChecker(cfg)
+
+	root := &cobra.Command{Use: "fb"}
+	cmd := newTestCmd("create", nil, root)
+
+	err := checker.CheckCommand(cmd)
+	if err != nil {
+		t.Fatalf("expected nil error for glob match 'posts:*' against 'posts create', got: %v", err)
+	}
 }
 
 func TestCheckCommand(t *testing.T) {
-	t.Fatal("TODO: implement TestCheckCommand - verify CheckCommand combines readonly and allowlist checks")
+	cfg := &config.Config{
+		Readonly: true,
+		Allowlist: []string{"posts create"},
+	}
+	checker := NewChecker(cfg)
+
+	root := &cobra.Command{Use: "fb"}
+	mutating := newTestCmd("create", map[string]string{IsMutating: "true"}, root)
+
+	err := checker.CheckCommand(mutating)
+	if err == nil {
+		t.Fatal("expected error: readonly should take precedence over allowlist")
+	}
+	if !strings.Contains(err.Error(), "readonly mode") {
+		t.Fatalf("expected error to contain 'readonly mode', got: %v", err)
+	}
 }
