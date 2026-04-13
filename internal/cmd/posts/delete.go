@@ -7,6 +7,7 @@ import (
 	"io"
 
 	"github.com/spideynolove/fbcli/internal/meta"
+	"github.com/spideynolove/fbcli/internal/policy"
 	"github.com/spf13/cobra"
 )
 
@@ -14,6 +15,10 @@ var deleteCmd = &cobra.Command{
 	Use:   "delete <post-id>",
 	Short: "Delete a post",
 	Args:  cobra.ExactArgs(1),
+	Annotations: map[string]string{
+		policy.IsMutating:    "true",
+		policy.ConfirmPrompt: "This will permanently delete the post",
+	},
 	RunE: func(cmd *cobra.Command, args []string) error {
 		cfg := configFromCmd(cmd)
 		account := resolveAccount(accountFromFlags(cmd), cfg.DefaultAccount)

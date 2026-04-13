@@ -9,6 +9,7 @@ import (
 	cmdauth "github.com/spideynolove/fbcli/internal/cmd/auth"
 	cmdpages "github.com/spideynolove/fbcli/internal/cmd/pages"
 	cmdposts "github.com/spideynolove/fbcli/internal/cmd/posts"
+	"github.com/spideynolove/fbcli/internal/policy"
 	"github.com/spf13/cobra"
 )
 
@@ -42,7 +43,7 @@ func init() {
 	RootCmd.SetVersionTemplate("fbcli version {{.Version}} (commit: " + Commit + ")\n")
 
 	RootCmd.PersistentPreRunE = func(cmd *cobra.Command, args []string) error {
-		if cmd.Name() == "version" || cmd.Name() == "help" || cmd.Name() == "__complete" {
+		if cmd.Name() == "version" || cmd.Name() == "help" || cmd.Name() == "__complete" || cmd.Name() == "completion" {
 			return nil
 		}
 
@@ -54,6 +55,11 @@ func init() {
 		ResolveFlags(cmd, cfg)
 
 		cmd.SetContext(config.NewContext(cmd.Context(), cfg))
+
+		checker := policy.NewChecker(cfg)
+		if err := checker.CheckCommand(cmd); err != nil {
+			return err
+		}
 
 		return nil
 	}

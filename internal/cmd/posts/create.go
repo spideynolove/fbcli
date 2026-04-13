@@ -8,6 +8,7 @@ import (
 
 	"github.com/spideynolove/fbcli/internal/meta"
 	"github.com/spideynolove/fbcli/internal/output"
+	"github.com/spideynolove/fbcli/internal/policy"
 	"github.com/spf13/cobra"
 )
 
@@ -17,6 +18,9 @@ var createCmd = &cobra.Command{
 	Use:   "create",
 	Short: "Create a published post",
 	Args:  cobra.NoArgs,
+	Annotations: map[string]string{
+		policy.IsMutating: "true",
+	},
 	RunE: func(cmd *cobra.Command, args []string) error {
 		cfg := configFromCmd(cmd)
 		account := resolveAccount(accountFromFlags(cmd), cfg.DefaultAccount)

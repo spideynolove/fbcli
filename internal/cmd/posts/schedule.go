@@ -9,6 +9,7 @@ import (
 
 	"github.com/spideynolove/fbcli/internal/meta"
 	"github.com/spideynolove/fbcli/internal/output"
+	"github.com/spideynolove/fbcli/internal/policy"
 	"github.com/spf13/cobra"
 )
 
@@ -22,6 +23,9 @@ var scheduleCmd = &cobra.Command{
 	Use:   "schedule",
 	Short: "Schedule a post for future publication",
 	Args:  cobra.NoArgs,
+	Annotations: map[string]string{
+		policy.IsMutating: "true",
+	},
 	RunE: func(cmd *cobra.Command, args []string) error {
 		cfg := configFromCmd(cmd)
 		account := resolveAccount(accountFromFlags(cmd), cfg.DefaultAccount)

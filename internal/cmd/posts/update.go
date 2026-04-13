@@ -7,6 +7,7 @@ import (
 	"io"
 
 	"github.com/spideynolove/fbcli/internal/meta"
+	"github.com/spideynolove/fbcli/internal/policy"
 	"github.com/spf13/cobra"
 )
 
@@ -16,6 +17,10 @@ var updateCmd = &cobra.Command{
 	Use:   "update <post-id>",
 	Short: "Update a post message",
 	Args:  cobra.ExactArgs(1),
+	Annotations: map[string]string{
+		policy.IsMutating:    "true",
+		policy.ConfirmPrompt: "This will update the post message",
+	},
 	RunE: func(cmd *cobra.Command, args []string) error {
 		cfg := configFromCmd(cmd)
 		account := resolveAccount(accountFromFlags(cmd), cfg.DefaultAccount)
