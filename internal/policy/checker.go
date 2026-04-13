@@ -38,7 +38,11 @@ func (c *Checker) CheckCommand(cmd *cobra.Command) error {
 	if len(c.cfg.Allowlist) > 0 {
 		matched := false
 		for _, pattern := range c.cfg.Allowlist {
-			if matchGlob(pattern, cmdPath) {
+			m, err := matchGlob(pattern, cmdPath)
+			if err != nil {
+				return fmt.Errorf("checking allowlist: %w", err)
+			}
+			if m {
 				matched = true
 				break
 			}
@@ -60,24 +64,31 @@ func (c *Checker) isMutatingChain(cmd *cobra.Command) bool {
 	return false
 }
 
-func (c *Checker) IsAllowed(cmdPath string) bool {
+func (c *Checker) IsAllowed(cmdPath string) (bool, error) {
 	if len(c.cfg.Allowlist) == 0 {
-		return true
+		return true, nil
 	}
 	for _, pattern := range c.cfg.Allowlist {
-		if matchGlob(pattern, cmdPath) {
-			return true
+		matched, err := matchGlob(pattern, cmdPath)
+		if err != nil {
+			return false, fmt.Errorf("checking allowlist: %w", err)
+		}
+		if matched {
+			return true, nil
 		}
 	}
-	return false
+	return false, nil
 }
 
 func (c *Checker) IsMutating(cmd *cobra.Command) bool {
 	return c.isMutatingChain(cmd)
 }
 
-func matchGlob(pattern, s string) bool {
+func matchGlob(pattern, s string) (bool, error) {
 	normalized := strings.ReplaceAll(pattern, ":", " ")
-	matched, _ := filepath.Match(normalized, s)
-	return matched
+	matched, err := filepath.Match(normalized, s)
+	if err != nil {
+		return false, fmt.Errorf("invalid allowlist pattern %q: %w", pattern, err)
+	}
+	return matched, nil
 }
